@@ -61,6 +61,7 @@
     background-attachment:fixed;
     -webkit-font-smoothing:antialiased;
     letter-spacing:-0.012em;
+    touch-action:manipulation;
     transition:background-color .5s ease, color .45s ease;
   }
   body, .card, .pin, .tab, .item, .seg, .seg-btn, .stat, .hint, .detail-head .emoji{
@@ -112,7 +113,9 @@
   .seg-btn:active{transform:scale(.97)}
 
   /* ===== summary chips ===== */
-  .stats{display:flex; gap:7px; margin:0 0 14px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
+  .stats{display:flex; gap:7px; margin:0 0 14px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%);}
   .stats::-webkit-scrollbar{display:none}
   .stat{
     flex:0 0 auto; font-size:11.5px; font-weight:700; color:var(--chip-text);
