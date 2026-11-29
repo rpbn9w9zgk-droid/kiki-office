@@ -141,11 +141,11 @@
     line-height:0;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
   }
-  .map img{display:block; width:100%; height:auto; aspect-ratio:1/1; object-fit:cover}
+  .map img{display:block; width:100%; height:auto; aspect-ratio:1/1}
 
   /* ===== pins ===== */
   .pin{
-    position:absolute; transform:translate(-50%,-50%);
+    position:absolute; transform:translate(-50%,-100%); transform-origin:50% 100%;
     appearance:none; cursor:pointer;
     display:inline-flex; align-items:center; gap:4px;
     padding:4px 9px; border-radius:999px;
@@ -159,24 +159,34 @@
     backdrop-filter:blur(4px);
     z-index:2;
     transition:transform .3s cubic-bezier(.34,1.56,.64,1), background-color .3s, color .3s, box-shadow .3s;
+    margin-top:-2px;
   }
   .pin .dot{
     width:5px; height:5px; border-radius:50%;
     background:var(--accent); opacity:.5; flex:0 0 auto;
   }
+  .pin::after{
+    content:""; position:absolute; left:50%; bottom:-5px;
+    width:0; height:0; transform:translateX(-50%);
+    border-left:5px solid transparent; border-right:5px solid transparent;
+    border-top:6px solid var(--pin-bg);
+    transition:border-color .3s;
+  }
   .pin.active{
     background:var(--accent); color:#fff; border-color:rgba(255,255,255,.55);
-    transform:translate(-50%,-50%) scale(1.1);
     box-shadow:0 7px 18px var(--glow), 0 0 0 3px rgba(255,255,255,.8);
     z-index:6;
   }
   .pin.active .dot{background:var(--green); opacity:1; box-shadow:0 0 0 2px rgba(255,255,255,.45)}
-  .pin:active{transform:translate(-50%,-50%) scale(.95)}
-  .pin.active:active{transform:translate(-50%,-50%) scale(1.02)}
+  .pin.active::after{border-top-color:var(--accent)}
+  .pin:active{transform:translate(-50%,-100%) scale(.95)}
+  .pin.active:active{transform:translate(-50%,-100%) scale(1.02)}
 
   /* ===== tabs ===== */
   .tabs{
     display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);
     padding:12px 2px 2px; -webkit-overflow-scrolling:touch;
     scroll-snap-type:x proximity;
   }
@@ -263,7 +273,7 @@
     <div class="logo" aria-hidden="true">🏢</div>
     <div class="brand">
       <h1>키키c 비서실</h1>
-      <div class="sub"><span class="live" aria-hidden="true"></span>업데이트 11월 29일 (일)</div>
+      <div class="sub"><span class="live" aria-hidden="true"></span>11월 29일 (일) 업데이트</div>
     </div>
     <div class="seg" role="group" aria-label="테마 선택">
       <button class="seg-btn on" type="button" data-theme-btn="wood" aria-pressed="true">☀️ 우드</button>
@@ -310,7 +320,7 @@
 const ROOMS = [
   {
     id: "hq", pin: "지휘실", emoji: "🎯", name: "지휘실", sub: "키키c 자리", tag: "오늘 진행 중",
-    left: 69.4, top: 18.9,
+    left: 69.4, top: 15.4,
     items: [
       { ico: "📋", t: "오늘 브리핑 완료", d: "11월 29일 (일) 아침 브리핑 전달 완료" },
       { ico: "☀️", t: "동탄 맑음", d: "-1 ~ 7°C · 나갈 땐 따뜻하게" },
@@ -320,7 +330,7 @@ const ROOMS = [
   },
   {
     id: "meeting", pin: "회의실", emoji: "💬", name: "회의실", sub: "결정 대기 안건", tag: "4건",
-    left: 29.5, top: 28.5,
+    left: 29.5, top: 23.6,
     items: [
       { ico: "🏷️", t: "크리에이터샵 제목 확정", d: "샵 이름 최종 결정 안건" },
       { ico: "🚚", t: "기존 컬렉션 무료배송 정리 여부", d: "정리할지 그대로 둘지 결정 대기" },
@@ -330,7 +340,7 @@ const ROOMS = [
   },
   {
     id: "thread", pin: "스레드", emoji: "🧵", name: "스레드·블로그", sub: "뽀송 채널 4곳", tag: "매일 4회",
-    left: 22.6, top: 59.4,
+    left: 22.6, top: 54.8,
     items: [
       { ico: "🔗", t: "4대 제휴 스레드 운영", d: "쿠팡 · 카카오 · 오늘의집 · 토스" },
       { ico: "⏰", t: "매일 4번 배달", d: "10:30 · 13:30 · 17:30 · 21:30" },
@@ -339,7 +349,7 @@ const ROOMS = [
   },
   {
     id: "shop", pin: "뽀송샵", emoji: "🛍️", name: "뽀송샵", sub: "크리에이터샵", tag: "무료배송 32종",
-    left: 43.0, top: 51.8,
+    left: 43.0, top: 48.0,
     items: [
       { ico: "🎄", t: "크리스마스 3개 컬렉션 무료배송", d: "32종 정리 완료 · 오르골 20 · 스노우볼 6 · 오너먼트 6" },
       { ico: "💰", t: "쿠팡 파트너스 11월 누적", d: "₩3,659" },
@@ -348,7 +358,7 @@ const ROOMS = [
   },
   {
     id: "ogq", pin: "OGQ", emoji: "🎨", name: "OGQ 스튜디오", sub: "스티커 심사", tag: "5종 120컷",
-    left: 59.4, top: 46.0,
+    left: 59.4, top: 42.5,
     items: [
       { ico: "🧸", t: "스티커 5종 120컷 심사중", d: "11월 28일 접수 · 모두 심사 단계" },
       { ico: "🎨", t: "이번 라인업", d: "똑순이 윤콩 · 곰순이&곰도리 커플 일상 · 스키장 데이트 · 크리스마스 · 새해 한복" },
@@ -357,7 +367,7 @@ const ROOMS = [
   },
   {
     id: "lounge", pin: "라운지", emoji: "☕", name: "라운지·체험단", sub: "쉬어가는 자리", tag: "대기 3건",
-    left: 75.0, top: 69.0,
+    left: 75.0, top: 61.2,
     items: [
       { ico: "🎁", t: "네이버 체험단 대기 3건", d: "12월 2일 발표" },
       { ico: "🪙", t: "네이버페이 클릭 적립 잔액", d: "15,529원" },
