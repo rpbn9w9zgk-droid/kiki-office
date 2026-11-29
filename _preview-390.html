@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>390 preview</title>
+<style>
+  html,body{margin:0;background:#1e2229}
+  .stage{display:flex; gap:18px; padding:18px; align-items:flex-start}
+  .phone{width:390px;height:844px;border-radius:26px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.55);background:#fff}
+  iframe{width:390px;height:844px;border:0;display:block}
+  .widewrap{padding:0 18px 24px;display:flex; gap:18px}
+  .wide{width:660px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.55)}
+  .wide iframe{width:660px;height:900px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="p1"><iframe src="./index.html?p=wood" title="live 390 wood"></iframe></div>
+  <div class="phone" id="p2"><iframe src="./index.html?p=pink" title="live 390 pink"></iframe></div>
+</div>
+<div class="widewrap">
+  <div class="wide" id="p3"><iframe src="./index.html?p=wide" title="map 660"></iframe></div>
+</div>
+<script>
+  const w = document.querySelector('#p1 iframe'), p = document.querySelector('#p2 iframe'), wide = document.querySelector('#p3 iframe');
+  function setup(fr, theme, room){
+    try{
+      const d = fr.contentDocument, win = fr.contentWindow;
+      win.localStorage.setItem('kiki-theme', theme);
+      d.documentElement.setAttribute('data-theme', theme);
+      d.querySelectorAll('.seg-btn').forEach(b=>{
+        const on = b.dataset.themeBtn===theme;
+        b.classList.toggle('on',on); b.setAttribute('aria-pressed', on?'true':'false');
+      });
+      d.getElementById('themeColor').setAttribute('content', theme==='pink'?'#FFF8FA':'#FCF7F0');
+      if(room){ const t = d.querySelector('.tab[data-room="'+room+'"]'); if(t) t.click(); }
+    }catch(e){ console.error(e); }
+  }
+  w.addEventListener('load', ()=>setup(w,'wood','hq'));
+  p.addEventListener('load', ()=>setup(p,'pink','lounge'));
+  wide.addEventListener('load', ()=>setup(wide,'wood','hq'));
+</script>
+</body>
+</html>
