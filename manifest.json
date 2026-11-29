@@ -1,0 +1,16 @@
+{
+  "name": "키키c 비서실",
+  "short_name": "비서실",
+  "description": "키키c 비서실 오피스 맵 — 오늘의 작업 현황",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FCF7F0",
+  "theme_color": "#FCF7F0",
+  "lang": "ko",
+  "icons": [
+    { "src": "assets/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

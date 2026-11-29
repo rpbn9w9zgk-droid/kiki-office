@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="wood">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>키키c 비서실</title>
+<meta name="description" content="키키c 비서실 오피스 맵 — 오늘의 작업 현황을 한눈에.">
+<meta name="theme-color" content="#FCF7F0" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="비서실">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root{
+    --bg1:#FDF8F1; --bg2:#F3E7D6; --bg3:#FBF1E4;
+    --card:rgba(255,255,255,.82);
+    --card-solid:#FFFCF8;
+    --text:#3D3227; --text-soft:#5C4C3B; --muted:#8E7C68;
+    --accent:#C6894B; --accent-deep:#A66C36;
+    --chip:#F7ECDD; --chip-text:#8B6233;
+    --line:rgba(190,163,128,.30);
+    --shadow:0 12px 34px rgba(142,112,72,.13), 0 2px 6px rgba(142,112,72,.06);
+    --shadow-sm:0 2px 8px rgba(142,112,72,.10);
+    --glow:rgba(198,137,75,.34);
+    --pin-bg:rgba(255,252,248,.94);
+    --pin-text:#4A3A29;
+    --green:#37B96B;
+    --seg-bg:rgba(240,228,211,.75);
+  }
+  html[data-theme="pink"]{
+    --bg1:#FFF8FA; --bg2:#FFE7EF; --bg3:#FFEEF3;
+    --card:rgba(255,255,255,.86);
+    --card-solid:#FFFBFC;
+    --text:#432A34; --text-soft:#6B4553; --muted:#9C7B87;
+    --accent:#E4789C; --accent-deep:#C7567C;
+    --chip:#FFE3EC; --chip-text:#B44B6E;
+    --line:rgba(228,150,175,.28);
+    --shadow:0 12px 34px rgba(216,142,168,.20), 0 2px 6px rgba(216,142,168,.08);
+    --shadow-sm:0 2px 8px rgba(216,142,168,.14);
+    --glow:rgba(228,120,156,.36);
+    --pin-bg:rgba(255,251,252,.95);
+    --pin-text:#5A3644;
+    --green:#2FB566;
+    --seg-bg:rgba(253,225,234,.85);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    min-height:100dvh;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 85% -10%, var(--bg3) 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 15%, var(--bg3) 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.012em;
+    transition:background-color .5s ease, color .45s ease;
+  }
+  body, .card, .pin, .tab, .item, .seg, .seg-btn, .stat, .hint, .detail-head .emoji{
+    transition-property:background-color,color,border-color,box-shadow;
+    transition-duration:.45s;
+    transition-timing-function:ease;
+  }
+
+  .wrap{
+    max-width:520px; margin:0 auto;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* ===== header ===== */
+  header{
+    display:flex; align-items:center; gap:11px; margin-bottom:16px;
+  }
+  .logo{
+    width:42px; height:42px; border-radius:14px; flex:0 0 auto;
+    background:var(--card-solid); border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+    display:grid; place-items:center; font-size:21px;
+  }
+  .brand{flex:1 1 auto; min-width:0}
+  .brand h1{
+    margin:0; font-size:18px; font-weight:800; letter-spacing:-0.03em;
+    display:flex; align-items:center; gap:6px;
+  }
+  .brand .sub{
+    margin-top:2px; font-size:11.5px; color:var(--muted); font-weight:600;
+    display:flex; align-items:center; gap:5px;
+  }
+  .live{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(55,185,107,.16)}
+
+  .seg{
+    display:flex; gap:2px; padding:3px; border-radius:999px;
+    background:var(--seg-bg); border:1px solid var(--line);
+    flex:0 0 auto;
+  }
+  .seg-btn{
+    appearance:none; border:0; background:transparent; cursor:pointer;
+    font:inherit; font-size:11.5px; font-weight:700; color:var(--muted);
+    padding:7px 9px; border-radius:999px; line-height:1; white-space:nowrap;
+  }
+  .seg-btn.on{
+    background:var(--card-solid); color:var(--accent-deep);
+    box-shadow:0 1px 4px rgba(140,110,70,.16);
+  }
+  .seg-btn:active{transform:scale(.97)}
+
+  /* ===== summary chips ===== */
+  .stats{display:flex; gap:7px; margin:0 0 14px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
+  .stats::-webkit-scrollbar{display:none}
+  .stat{
+    flex:0 0 auto; font-size:11.5px; font-weight:700; color:var(--chip-text);
+    background:var(--chip); border:1px solid rgba(255,255,255,.6);
+    padding:7px 11px; border-radius:999px; white-space:nowrap;
+  }
+
+  /* ===== card ===== */
+  .card{
+    background:var(--card);
+    -webkit-backdrop-filter:blur(16px) saturate(130%);
+    backdrop-filter:blur(16px) saturate(130%);
+    border:1px solid rgba(255,255,255,.72);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+  }
+
+  .map-card{padding:13px 13px 11px; margin-bottom:12px}
+  .map-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:2px 3px 10px}
+  .map-head h2{margin:0; font-size:13.5px; font-weight:800; letter-spacing:-0.02em}
+  .map-head .tip{font-size:10.5px; color:var(--muted); font-weight:600}
+
+  .map{
+    position:relative; border-radius:17px; overflow:hidden;
+    background:var(--chip);
+    line-height:0;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .map img{display:block; width:100%; height:auto; aspect-ratio:1/1; object-fit:cover}
+
+  /* ===== pins ===== */
+  .pin{
+    position:absolute; transform:translate(-50%,-50%);
+    appearance:none; cursor:pointer;
+    display:inline-flex; align-items:center; gap:4px;
+    padding:4px 9px; border-radius:999px;
+    font-family:inherit; font-size:10.5px; font-weight:800; letter-spacing:-0.02em;
+    line-height:1; white-space:nowrap;
+    color:var(--pin-text);
+    background:var(--pin-bg);
+    border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 2px 7px rgba(70,48,28,.22);
+    -webkit-backdrop-filter:blur(4px);
+    backdrop-filter:blur(4px);
+    z-index:2;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), background-color .3s, color .3s, box-shadow .3s;
+  }
+  .pin .dot{
+    width:5px; height:5px; border-radius:50%;
+    background:var(--accent); opacity:.5; flex:0 0 auto;
+  }
+  .pin.active{
+    background:var(--accent); color:#fff; border-color:rgba(255,255,255,.55);
+    transform:translate(-50%,-50%) scale(1.1);
+    box-shadow:0 7px 18px var(--glow), 0 0 0 3px rgba(255,255,255,.8);
+    z-index:6;
+  }
+  .pin.active .dot{background:var(--green); opacity:1; box-shadow:0 0 0 2px rgba(255,255,255,.45)}
+  .pin:active{transform:translate(-50%,-50%) scale(.95)}
+  .pin.active:active{transform:translate(-50%,-50%) scale(1.02)}
+
+  /* ===== tabs ===== */
+  .tabs{
+    display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
+    padding:12px 2px 2px; -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto; scroll-snap-align:center;
+    appearance:none; border:1px solid var(--line); cursor:pointer;
+    font-family:inherit; font-size:12px; font-weight:700; letter-spacing:-0.02em;
+    color:var(--text-soft); background:rgba(255,255,255,.55);
+    padding:8px 12px; border-radius:999px; line-height:1;
+  }
+  .tab.on{
+    background:var(--accent); color:#fff; border-color:transparent;
+    box-shadow:0 4px 12px var(--glow);
+  }
+  .tab:active{transform:scale(.96)}
+
+  /* ===== detail ===== */
+  .detail{padding:18px 17px 16px; margin-bottom:14px; animation:fadeUp .4s ease both}
+  .detail-head{display:flex; align-items:center; gap:12px}
+  .detail-head .emoji{
+    width:46px; height:46px; flex:0 0 auto; border-radius:15px;
+    background:var(--chip); display:grid; place-items:center; font-size:22px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+  }
+  .head-text{flex:1 1 auto; min-width:0}
+  .room-name{margin:0; font-size:17px; font-weight:800; letter-spacing:-0.035em}
+  .room-sub{margin-top:2px; font-size:11.5px; font-weight:600; color:var(--muted)}
+  .tag{
+    flex:0 0 auto; font-size:10.5px; font-weight:800; color:var(--chip-text);
+    background:var(--chip); padding:6px 9px; border-radius:9px; white-space:nowrap;
+  }
+  .items{list-style:none; margin:15px 0 0; padding:0; display:grid; gap:9px}
+  .item{
+    display:flex; gap:11px; align-items:flex-start;
+    padding:12px 13px; border-radius:15px;
+    background:var(--card-solid); border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(140,110,70,.05);
+  }
+  .item .ico{font-size:15px; line-height:1.3; flex:0 0 auto; margin-top:1px}
+  .item .t{font-size:13.5px; font-weight:750; line-height:1.35; letter-spacing:-0.02em}
+  .item .d{font-size:11.5px; font-weight:600; color:var(--muted); line-height:1.5; margin-top:3px}
+  .detail-foot{
+    margin-top:13px; padding-top:12px; border-top:1px dashed var(--line);
+    font-size:10.5px; font-weight:600; color:var(--muted);
+    display:flex; align-items:center; gap:6px;
+  }
+
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(9px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+
+  /* ===== hint ===== */
+  .hint{
+    display:flex; align-items:flex-start; gap:9px;
+    padding:12px 14px; border-radius:16px;
+    background:var(--chip); border:1px solid rgba(255,255,255,.6);
+    font-size:11.5px; font-weight:600; color:var(--chip-text); line-height:1.5;
+    margin-bottom:14px;
+  }
+  .hint .x{
+    appearance:none; border:0; background:transparent; cursor:pointer;
+    color:inherit; opacity:.6; font-size:14px; line-height:1; padding:0 2px; margin-left:auto;
+  }
+  .hint b{font-weight:800}
+
+  footer{
+    text-align:center; font-size:10.5px; color:var(--muted); font-weight:600;
+    line-height:1.7; padding-bottom:4px;
+  }
+  @media (min-width:520px){
+    .pin{font-size:11.5px; padding:5px 11px}
+    .brand h1{font-size:19px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s !important; transition-duration:.001s !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🏢</div>
+    <div class="brand">
+      <h1>키키c 비서실</h1>
+      <div class="sub"><span class="live" aria-hidden="true"></span>업데이트 11월 29일 (일)</div>
+    </div>
+    <div class="seg" role="group" aria-label="테마 선택">
+      <button class="seg-btn on" type="button" data-theme-btn="wood" aria-pressed="true">☀️ 우드</button>
+      <button class="seg-btn" type="button" data-theme-btn="pink" aria-pressed="false">🌸 핑크</button>
+    </div>
+  </header>
+
+  <div class="stats" aria-hidden="true">
+    <span class="stat">🎨 스티커 120컷 심사중</span>
+    <span class="stat">🎄 무료배송 32종</span>
+    <span class="stat">🎁 체험단 대기 3건</span>
+  </div>
+
+  <section class="card map-card">
+    <div class="map-head">
+      <h2>오피스 맵</h2>
+      <span class="tip">핀이나 탭을 눌러 보세요</span>
+    </div>
+    <div class="map" id="map">
+      <picture>
+        <source srcset="assets/office-map.webp" type="image/webp">
+        <img src="assets/office-map.png" alt="키키c 비서실 오피스 맵" width="1254" height="1254" decoding="async" fetchpriority="high">
+      </picture>
+      <!-- pins injected -->
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="방 선택"></div>
+  </section>
+
+  <section class="card detail" id="detail" aria-live="polite"></section>
+
+  <div class="hint" id="hint">
+    <span aria-hidden="true">📲</span>
+    <div>Safari에서 <b>공유 → 홈 화면에 추가</b>를 누르면 앱처럼 열려요.</div>
+    <button class="x" id="hintClose" type="button" aria-label="안내 닫기">✕</button>
+  </div>
+
+  <footer>
+    키키c 비서실 · 공개용 현황 페이지<br>
+    마지막 업데이트 2026-11-29 09:30 KST
+  </footer>
+</div>
+
+<script>
+const ROOMS = [
+  {
+    id: "hq", pin: "지휘실", emoji: "🎯", name: "지휘실", sub: "키키c 자리", tag: "오늘 진행 중",
+    left: 69.4, top: 18.9,
+    items: [
+      { ico: "📋", t: "오늘 브리핑 완료", d: "11월 29일 (일) 아침 브리핑 전달 완료" },
+      { ico: "☀️", t: "동탄 맑음", d: "-1 ~ 7°C · 나갈 땐 따뜻하게" },
+      { ico: "⚡", t: "한전 전력퀴즈 응모 완료", d: "당첨자 발표 12월 7일" },
+      { ico: "🗓️", t: "내일 카카오 체험단 3건 발표", d: "11월 30일 (월) 결과 확인 예정" }
+    ]
+  },
+  {
+    id: "meeting", pin: "회의실", emoji: "💬", name: "회의실", sub: "결정 대기 안건", tag: "4건",
+    left: 29.5, top: 28.5,
+    items: [
+      { ico: "🏷️", t: "크리에이터샵 제목 확정", d: "샵 이름 최종 결정 안건" },
+      { ico: "🚚", t: "기존 컬렉션 무료배송 정리 여부", d: "정리할지 그대로 둘지 결정 대기" },
+      { ico: "📦", t: "알리 통관번호 택배사 확인", d: "배송사 확인 후 정리 예정" },
+      { ico: "🕙", t: "12/12 알바 근무시간 반영", d: "12월 12일부터 10:00~20:00 근무 반영 예정" }
+    ]
+  },
+  {
+    id: "thread", pin: "스레드", emoji: "🧵", name: "스레드·블로그", sub: "뽀송 채널 4곳", tag: "매일 4회",
+    left: 22.6, top: 59.4,
+    items: [
+      { ico: "🔗", t: "4대 제휴 스레드 운영", d: "쿠팡 · 카카오 · 오늘의집 · 토스" },
+      { ico: "⏰", t: "매일 4번 배달", d: "10:30 · 13:30 · 17:30 · 21:30" },
+      { ico: "✍️", t: "오늘 20:30 원고 예정", d: "일요일 추천 꿀템 편" }
+    ]
+  },
+  {
+    id: "shop", pin: "뽀송샵", emoji: "🛍️", name: "뽀송샵", sub: "크리에이터샵", tag: "무료배송 32종",
+    left: 43.0, top: 51.8,
+    items: [
+      { ico: "🎄", t: "크리스마스 3개 컬렉션 무료배송", d: "32종 정리 완료 · 오르골 20 · 스노우볼 6 · 오너먼트 6" },
+      { ico: "💰", t: "쿠팡 파트너스 11월 누적", d: "₩3,659" },
+      { ico: "⏳", t: "‘못산템’ 이벤트 마감", d: "12월 10일까지" }
+    ]
+  },
+  {
+    id: "ogq", pin: "OGQ", emoji: "🎨", name: "OGQ 스튜디오", sub: "스티커 심사", tag: "5종 120컷",
+    left: 59.4, top: 46.0,
+    items: [
+      { ico: "🧸", t: "스티커 5종 120컷 심사중", d: "11월 28일 접수 · 모두 심사 단계" },
+      { ico: "🎨", t: "이번 라인업", d: "똑순이 윤콩 · 곰순이&곰도리 커플 일상 · 스키장 데이트 · 크리스마스 · 새해 한복" },
+      { ico: "📅", t: "심사 기간", d: "영업일 기준 최대 15일" }
+    ]
+  },
+  {
+    id: "lounge", pin: "라운지", emoji: "☕", name: "라운지·체험단", sub: "쉬어가는 자리", tag: "대기 3건",
+    left: 75.0, top: 69.0,
+    items: [
+      { ico: "🎁", t: "네이버 체험단 대기 3건", d: "12월 2일 발표" },
+      { ico: "🪙", t: "네이버페이 클릭 적립 잔액", d: "15,529원" },
+      { ico: "🛒", t: "카카오 체험단 신규 7종", d: "오늘 확인 완료" },
+      { ico: "⚡", t: "한전 전력퀴즈 응모 완료", d: "12월 7일 발표" }
+    ]
+  }
+];
+
+const mapEl = document.getElementById("map");
+const tabsEl = document.getElementById("tabs");
+const detailEl = document.getElementById("detail");
+let current = "hq";
+
+function makePin(room){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pin";
+  b.dataset.room = room.id;
+  b.style.left = room.left + "%";
+  b.style.top = room.top + "%";
+  b.setAttribute("aria-label", room.name + " 보기");
+  b.innerHTML = '<span class="dot"></span>' + room.pin;
+  b.addEventListener("click", () => select(room.id));
+  return b;
+}
+
+function makeTab(room){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "tab";
+  b.dataset.room = room.id;
+  b.setAttribute("role", "tab");
+  b.textContent = room.emoji + " " + room.name;
+  b.addEventListener("click", () => select(room.id));
+  return b;
+}
+
+ROOMS.forEach(r => {
+  mapEl.appendChild(makePin(r));
+  tabsEl.appendChild(makeTab(r));
+});
+
+function renderDetail(room){
+  const items = room.items.map(i => `
+    <li class="item">
+      <span class="ico" aria-hidden="true">${i.ico}</span>
+      <div><div class="t">${i.t}</div><div class="d">${i.d}</div></div>
+    </li>`).join("");
+  detailEl.innerHTML = `
+    <div class="detail-head">
+      <div class="emoji" aria-hidden="true">${room.emoji}</div>
+      <div class="head-text">
+        <h2 class="room-name">${room.name}</h2>
+        <div class="room-sub">${room.sub}</div>
+      </div>
+      <span class="tag">${room.tag}</span>
+    </div>
+    <ul class="items">${items}</ul>
+    <div class="detail-foot"><span aria-hidden="true">✨</span>키키c가 계속 채워 넣는 방이에요</div>`;
+  detailEl.style.animation = "none";
+  void detailEl.offsetWidth;
+  detailEl.style.animation = "";
+}
+
+function select(id){
+  const room = ROOMS.find(r => r.id === id) || ROOMS[0];
+  current = room.id;
+  document.querySelectorAll(".pin").forEach(p => p.classList.toggle("active", p.dataset.room === current));
+  document.querySelectorAll(".tab").forEach(t => {
+    const on = t.dataset.room === current;
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+    if (on) t.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  });
+  renderDetail(room);
+}
+
+/* ---- theme ---- */
+const THEME_COLORS = { wood: "#FCF7F0", pink: "#FFF8FA" };
+function setTheme(name){
+  const t = name === "pink" ? "pink" : "wood";
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("themeColor").setAttribute("content", THEME_COLORS[t]);
+  document.querySelectorAll(".seg-btn").forEach(b => {
+    const on = b.dataset.themeBtn === t;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  try { localStorage.setItem("kiki-theme", t); } catch(e){}
+}
+document.querySelectorAll(".seg-btn").forEach(b => {
+  b.addEventListener("click", () => setTheme(b.dataset.themeBtn));
+});
+let saved = null;
+try { saved = localStorage.getItem("kiki-theme"); } catch(e){}
+setTheme(saved || "wood");
+
+/* ---- hint ---- */
+const hint = document.getElementById("hint");
+const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+let hintClosed = false;
+try { hintClosed = localStorage.getItem("kiki-hint") === "off"; } catch(e){}
+if (standalone || hintClosed) hint.style.display = "none";
+document.getElementById("hintClose").addEventListener("click", () => {
+  hint.style.display = "none";
+  try { localStorage.setItem("kiki-hint", "off"); } catch(e){}
+});
+
+select("hq");
+</script>
+</body>
+</html>
